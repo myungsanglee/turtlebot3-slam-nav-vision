@@ -133,6 +133,51 @@ ros2 run my_vision camera_viewer --color-topic /vision/annotated/compressed   # 
 
 브라우저에서 `http://<서버>:8080` — 로봇 연결·배터리·센서 수신 상태가 "정상", 카메라 영상이 보이면 끝.
 
+## 6. (대안) 도커 없이 — 네이티브 Ubuntu 22.04 + ROS 2 Humble
+
+GPU 없는 노트북·VM(예: 맥북 UTM 의 Ubuntu 22.04 arm64)에서 **SLAM·Nav2·웹 콘솔**을 돌리는 구성.
+compose 의 세 서비스를 `native/` 스크립트가 대신한다 (환경값은 compose 와 동일 — `native/env.sh`).
+
+| compose 서비스 | 네이티브 대체 |
+|---|---|
+| zenoh-bridge | `native/run_zenoh_bridge.sh` — `~/.local/bin/zenoh-bridge-ros2dds` (1.10.0 standalone 바이너리) |
+| remote-pc | `source native/env.sh` 한 셸 (ROS + `~/turtlebot3_ws` + `remote_pc/install`) |
+| web-api | `native/run_web_api.sh` — 지도·SSH 키 경로를 컨테이너 마운트 대신 레포 경로로 (`maps_dir`·`secrets_dir` 런치 인자) |
+
+**제약**: Vision AI(RF-DETR·TensorRT)는 NVIDIA GPU 전용 → 끄고 쓴다 (웹 모드 전환 시 vision=false,
+직접 실행 시 `system.launch.py vision:=false`). 카메라 depth 장애물(depth_cloud_node)·웹 카메라 영상은 GPU 불필요.
+
+```bash
+# 0) 전제: ROS 2 Humble(desktop) + slam_toolbox + navigation2 + nav2_bringup (apt),
+#    ROBOTIS 소스 워크스페이스 ~/turtlebot3_ws (DynamixelSDK·turtlebot3_msgs·turtlebot3 humble, colcon build)
+sudo bash native/setup_sudo.sh          # vision_msgs·image-transport-plugins·Tailscale (관리자 권한 필요한 것만)
+sudo tailscale up                       # Pi 와 같은 tailnet 에 로그인 → tailscale ip -4 로 이 머신 IP 확인
+
+# 1) 사용자 설치 (sudo 불필요)
+#    pip: python3 get-pip.py --user  (Ubuntu 기본엔 pip 없음)
+python3 -m pip install --user "fastapi==0.115.12" "uvicorn[standard]==0.34.2" "numpy==1.21.5"   # numpy 1.x 유지 (cv2 4.5.4 호환)
+#    zenoh-bridge-ros2dds 1.10.0: GitHub 릴리스 zenoh-plugin-ros2dds-1.10.0-<arch>-unknown-linux-gnu-standalone.zip
+#      → zenoh-bridge-ros2dds 를 ~/.local/bin 에 (★ Pi 와 같은 버전)
+#    Node.js 22 LTS: nodejs.org 의 linux-<arch>.tar.xz 를 ~/.local/opt/node 로 (Vite 8 은 Node ≥ 20.19)
+
+# 2) 빌드 — 컨테이너의 description 중첩 마운트 대신 --base-paths 로 함께 빌드
+source native/env.sh
+cd remote_pc && colcon build --symlink-install --base-paths src ../description && cd ..
+cd web && npm ci && npm run build && cd ..
+
+# 3) 실행 (각각 다른 터미널, 또는 nohup)
+native/run_zenoh_bridge.sh
+native/run_web_api.sh                   # 브라우저: http://<이 머신 IP>:8080
+```
+
+**★ Pi 쪽 설정**: Pi 브리지는 `robot/config/zenoh-bridge-pi.json5` 의 `connect` 주소(기존 서버
+`100.95.193.1`)로만 접속한다. 이 머신을 서버로 쓰려면 그 목록에 이 머신의 Tailscale IP 를 넣고
+Pi 에서 `sudo systemctl restart zenoh-bridge`. (UTM 맥 호스트의 Tailscale 만으로는 VM 이 tailnet 에
+보이지 않으므로 **VM 안에 Tailscale** 을 설치한다.)
+
+로봇 없이 검증한 내용 (2026-12-10, UTM arm64 4코어·8GB): web-api·브리지 기동, 웹에서 「지도 만들기」 →
+slam_toolbox + Nav2 10개 노드 오류 없이 기동, 가짜 odom TF·라이다로 /map 생성까지 확인 (부하 load 0.25).
+
 ## 운영 명령 모음
 
 ```bash

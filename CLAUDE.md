@@ -116,6 +116,7 @@ turtlebot3-slam-nav-vision/
 │   ├── Dockerfile
 │   └── entrypoint.sh
 ├── docker-compose.yml         # zenoh-bridge + remote-pc + web-api 서비스
+├── native/                    # 도커 없이 실행 (Ubuntu 22.04 네이티브·GPU 없음, Vision 제외) — server_setup.md 6절
 ├── config/                    # zenoh 브리지 설정 등 공용 설정
 ├── remote_pc/                 # Remote PC 에서 도는 패키지들
 │   └── src/

@@ -48,6 +48,7 @@ turtlebot3-slam-nav-vision/
 ├── docs/                      # 컴포넌트별 상세 문서 + 트러블슈팅 로그
 ├── docker/                    # Remote PC 컨테이너 (Dockerfile, entrypoint)
 ├── docker-compose.yml         # zenoh-bridge + remote-pc + web-api 서비스
+├── native/                    # 도커 없이(Ubuntu 22.04 + Humble, GPU 없음) 실행 스크립트 — docs/server_setup.md 6절
 ├── secrets/                   # (git 제외) 웹 → Pi 전원 버튼용 SSH 키
 ├── config/                    # zenoh 브리지 설정 등 공용 설정
 ├── remote_pc/src/             # Remote PC 패키지 (my_slam, my_navigation, my_localization 자동 위치 찾기, my_vision, my_bringup 통합런치, my_web_api 웹 백엔드)
@@ -172,6 +173,9 @@ ros2 run tf2_ros tf2_echo base_link camera_color_optical_frame               # �
 ```
 개별 컴포넌트만 띄우려면 `ros2 launch my_slam slam.launch.py` / `my_navigation navigation.launch.py` /
 `my_vision vision.launch.py` (각 docs 참고).
+
+> 도커·GPU 없는 머신(예: 맥북 UTM VM)에서는 `native/` 스크립트로 같은 구성(Vision 제외)을 실행한다 —
+> [docs/server_setup.md](./docs/server_setup.md) 6절.
 
 ### 5. 순서·주의
 
