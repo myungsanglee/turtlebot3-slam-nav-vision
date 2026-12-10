@@ -31,7 +31,11 @@
     },
   },
   mode: "peer",
-  connect: { endpoints: ["tcp/100.95.193.1:7447"] },  // 서버 Tailscale IP
+  // 서버 Tailscale IP 들 — 켜져 있는 쪽에 붙는다 (peer 모드는 접속 실패해도 종료하지 않고 계속 재시도)
+  connect: { endpoints: [
+    "tcp/100.95.193.1:7447",    // 회사 서버 (docker compose)
+    "tcp/100.119.125.36:7447",  // 맥북 UTM VM (네이티브, docs/server_setup.md 6절)
+  ] },
   listen: { endpoints: [] },
   scouting: { multicast: { enabled: false } },
 }

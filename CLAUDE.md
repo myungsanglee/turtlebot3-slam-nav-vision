@@ -61,6 +61,7 @@ Server** 방식은 라이다까진 됐지만 **카메라(토픽 20+개 복잡 �
 주소(실제 값):
 - 서버 Tailscale IP: `100.95.193.1` (UFW 는 tailscale0 전체 허용 규칙 필요)
 - 로봇(Pi) Tailscale IP: `100.71.74.81`
+- 맥북 UTM VM(네이티브 서버) Tailscale IP: `100.119.125.36` (Pi 브리지 connect 목록에 함께 등록)
 
 > QoS 주의: `/scan` 은 publisher 가 BEST_EFFORT. 구독/RViz 는 Best Effort 로 맞출 것.
 
