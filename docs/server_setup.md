@@ -165,9 +165,7 @@ source native/env.sh
 cd remote_pc && colcon build --symlink-install --base-paths src ../description && cd ..
 cd web && npm ci && npm run build && cd ..
 
-# 3) 실행 (각각 다른 터미널, 또는 nohup)
-native/run_zenoh_bridge.sh
-native/run_web_api.sh                   # 브라우저: http://<이 머신 IP>:8080
+# 3) 실행 — 아래 "6-1. 매번 실행하는 법"
 ```
 
 **★ Pi 쪽 설정**: Pi 브리지는 `robot/config/zenoh-bridge-pi.json5` 의 `connect` 주소(기존 서버
@@ -177,6 +175,42 @@ Pi 에서 `sudo systemctl restart zenoh-bridge`. (UTM 맥 호스트의 Tailscale
 
 로봇 없이 검증한 내용 (2026-12-10, UTM arm64 4코어·8GB): web-api·브리지 기동, 웹에서 「지도 만들기」 →
 slam_toolbox + Nav2 10개 노드 오류 없이 기동, 가짜 odom TF·라이다로 /map 생성까지 확인 (부하 load 0.25).
+실기 연결 (2026-12-10): Pi 브리지 접속, /odom 20Hz·/scan 5Hz·카메라 6fps 수신, 웹 전원 버튼(「켜기」) 동작.
+
+### 6-1. 매번 실행하는 법 (자동 실행 없음 — 머신을 켤 때마다 직접)
+
+Tailscale 은 시스템 서비스라 자동으로 켜진다. 브리지와 웹 서버만 터미널 두 개에서 실행한다.
+
+```bash
+# 터미널 1 — zenoh 브리지 (Pi 와 통신)
+cd ~/projects/turtlebot3-slam-nav-vision
+native/run_zenoh_bridge.sh
+
+# 터미널 2 — 웹 서버 (:8080)
+cd ~/projects/turtlebot3-slam-nav-vision
+native/run_web_api.sh
+```
+
+1. 브라우저에서 `http://<이 머신 IP>:8080` (맥북 UTM VM 이면 맥에서 `http://192.168.64.2:8080`,
+   Tailscale 로는 `http://100.119.125.36:8080`).
+2. 로봇이 대기 상태면 전원 메뉴 **「켜기」** (Pi 는 부팅 시 대기 — 라이다 정지).
+3. 모드 전환(지도 만들기·저장 지도로 주행) 시 **Vision 은 끈다** (GPU 없음).
+4. 종료는 각 터미널에서 `Ctrl+C` — 웹 서버는 웹에서 띄운 SLAM·Nav2 까지 정리하느라 몇 초 걸린다.
+
+순서는 바뀌어도 동작하지만 브리지 → 웹 서버 순이 깔끔하다.
+
+**ROS 명령을 직접 쓸 때** (`ros2 topic hz` 등) — 새 터미널마다 먼저:
+```bash
+source ~/projects/turtlebot3-slam-nav-vision/native/env.sh   # 도메인 30·localhost 전용·fastrtps 를 서버와 같게
+```
+
+**문제가 생길 때**
+
+| 증상 | 조치 |
+|---|---|
+| 토픽은 보이는데 데이터 0 | **양쪽 브리지 재시작** — 터미널 1 `Ctrl+C` 후 다시 실행 + Pi 브리지: `ssh michael@100.71.74.81 'kill $(pgrep -f "zenoh-bridge-ros2dd[s]")'` (systemd 가 3초 뒤 자동 재시작) |
+| 주기가 2배 (웹에서 odom 40Hz·scan 10Hz) | 브리지 세션 이중화 (troubleshooting 2026-09-08) — 위와 같이 양쪽 브리지 재시작. 2026-12-10 실측: Pi 쪽만 재시작하면 VM 브리지에 옛 경로가 남아 데이터 0 → VM 쪽도 재시작해야 정상 |
+| 웹 전원 칩 '전원 제어 미설정'·'unreachable' | `secrets/robot_power_key`(이 머신 전용 키)가 Pi authorized_keys 에 `command=` 제한으로 등록됐는지 (3-2절, docs/pi_setup.md 9-2) |
 
 ## 운영 명령 모음
 
