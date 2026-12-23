@@ -21,7 +21,7 @@ slam_toolbox:
     use_sim_time: false            # 실물 로봇
 
     # ── 동작 모드 ────────────────────────────────────────────────────────
-    mode: mapping                  # 지도 작성 모드 (완성 후엔 localization 모드로 전환)
+    mode: mapping                  # 지도 작성 모드 (저장 지도 주행은 AMCL + my_localization 이 맡음)
     use_map_saver: true
 
     # ── 솔버 (그래프 최적화 백엔드) — 기본값 유지 ───────────────────────

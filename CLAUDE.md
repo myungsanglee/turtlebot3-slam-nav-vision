@@ -77,7 +77,7 @@ Server** 방식은 라이다까진 됐지만 **카메라(토픽 20+개 복잡 �
 | Localization | AMCL + **자체 전역 위치 찾기 `my_localization`** | 저장 지도 주행. AMCL 은 초기 위치가 필요 → relocalizer 가 스캔을 지도 전체에 맞춰(우도장 흐림→선명 + 빔 일관성) 자동으로 `/initialpose`. 마지막 위치(`maps/<지도>.pose.json`) 먼저 확인, 확신 없으면 후보 제시, 추적 점수 4초 저하 = 위치 잃음 → 재탐색 (docs/my_localization.md) |
 | 원격 통신 | **zenoh-bridge-ros2dds** | Fast DDS Discovery Server 의 VPN 한계로 전환 (3번) |
 | 카메라 | **자체 pyrealsense2 노드** (`rs_camera_node.py`) | D435i. 공식 realsense2_camera 는 Pi4+RSUSB 에서 RGB 컨트롤 경로(XU 캘리브레이션)가 세션 단위로 간헐 불통 → 캘리브레이션 캐시·프로세스 분리 감시·온화한 복구로 자체 해결 (docs/realsense_bringup.md). librealsense 는 RSUSB 소스 빌드 (troubleshooting 08-27) |
-| Vision AI | **RF-DETR** (Apache-2.0) + **TensorRT fp16** | `my_vision/detector_node`: `/camera/*` 구독→검출→정렬 depth 로 거리·3D 위치→`Detection2DArray`. backend torch(12ms)/tensorrt(7ms). 엔진은 이식 불가라 **컨테이너 안에서 빌드·캐시**(models/trt/, 환경명 포함). RTMDet 은 mmcv 설치 부담으로 제외. 컨테이너 `vision` 스테이지에 torch cu128 + rfdetr + tensorrt-cu12 |
+| Vision AI | **RF-DETR** (Apache-2.0) + **TensorRT fp16** | `my_vision/detector_node`: `/camera/*` 구독→검출→정렬 depth 로 거리·3D 위치→`Detection2DArray`. backend torch(12ms)/tensorrt(6ms). 엔진은 이식 불가라 **컨테이너 안에서 빌드·캐시**(models/trt/, 환경명 포함). RTMDet 은 mmcv 설치 부담으로 제외. 컨테이너 `vision` 스테이지에 torch cu128 + rfdetr + tensorrt-cu12 |
 | 시각화 | RViz2 (개발자) + **웹 콘솔** (운용자) | RViz: SLAM+Nav+영상 통합 .rviz. 웹: FastAPI+rclpy 백엔드(`my_web_api`, :8080) + React 19·TS·Vite 8·MUI 9·react-konva(2D 지도)·three.js/react-three-fiber(3D, 지연 로드)·TanStack Query(`web/`), 카메라 MJPEG, 로봇은 URDF 의 CAD 메시. 브라우저는 ROS 를 모름 — 서버가 TF 로 전부 map 좌표로 변환해 보냄 |
 
 ## 5. 커스텀 로봇 — 반드시 반영할 것 (표준 데모 그대로 못 씀)
@@ -207,7 +207,7 @@ turtlebot3-slam-nav-vision/
   `/vision/detections`(Detection2DArray, pose=3D 점) + `/vision/annotated/compressed`.
   backend torch(12ms) / **tensorrt fp16(6ms, 450MB)** — 빌더는 자체 `trt_build.py`(TensorRT Python API,
   fp32/fp16/int8·opt level·타이밍 캐시 등, INT8 은 이 조합에서 이득 없음 확인) — 엔진은 컨테이너 안에서 빌드해
-  `models/trt/<크기-해상도-TRT버전-GPU>/` 에 캐시(이식 불가 특성 대응). 전·후처리는 rfdetr
+  `models/trt/<크기-해상도-체크포인트-정밀도-TRT버전-GPU>/` 에 캐시(이식 불가 특성 대응). 전·후처리는 rfdetr
   함수 재사용으로 세 경로(torch/TRT/ONNX) 수치 일치 확인. 설정은 `config/vision_params.yaml`
   단일 소스(가중치 경로로 전이학습 모델 교체, 엔진 캐시는 체크포인트별 분리). TF2 로 검출 3D 위치를
   `target_frame`(base_link/map)으로 변환한 `/vision/objects` + RViz `/vision/markers`. 뷰어 `camera_viewer` 포함.

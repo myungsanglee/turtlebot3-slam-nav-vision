@@ -38,7 +38,7 @@ web_api:
     depth_points_voxel: 0.05       # 5cm 칸마다 점 하나 (Nav2 장애물 지도 칸과 같음)
     depth_points_z_max: 1.0        # 이보다 높은 점(벽 위·천장)은 보내지 않음
     # 화면에서 '장애물로 찍히는 높이' 색 구분용 — my_navigation nav2_params.yaml camera_mark 의 min/max_obstacle_height 와 맞출 것
-    depth_obstacle_min_height: 0.04
+    depth_obstacle_min_height: 0.025
     depth_obstacle_max_height: 0.25
     topic_map: /map
     topic_costmap: /local_costmap/costmap               # odom 기준 → 서버가 map 기준으로 변환

@@ -25,8 +25,8 @@
 # [왜 depth 로 거리를 이렇게 구하나]
 #   depth 가 color 에 정렬돼 있어 검출 박스의 픽셀을 그대로 depth 에 대면 된다. 박스 전체는
 #   배경이 섞이므로 중앙 50% 영역만 쓰고, 0(측정 없음)·비현실 값을 뺀 중앙값을 쓴다
-#   (평균은 배경/구멍에 끌려간다). 3D 점은 아직 카메라 좌표 — base_link 로 옮기는 TF 는
-#   camera_link 실측 후 URDF 에 추가 (CLAUDE.md 5번).
+#   (평균은 배경/구멍에 끌려간다). 여기서 나온 3D 점은 카메라 광학 좌표이고,
+#   위 [좌표 변환] 으로 target_frame 에 옮겨 /vision/objects 로 낸다.
 #
 # [설정] config/vision_params.yaml 이 단일 소스 (launch 가 로드). 아래 declare 의 기본값은 YAML 없이
 #   ros2 run 으로 띄울 때의 안전한 기본값이며, 의미 설명은 YAML 주석에 있다.

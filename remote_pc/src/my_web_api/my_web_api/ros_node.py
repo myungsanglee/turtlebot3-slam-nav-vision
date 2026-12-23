@@ -186,7 +186,7 @@ class WebApiNode(Node):
         self._depth_range = (float(p('depth_points_min_range', 0.2).value), float(p('depth_points_max_range', 3.0).value))
         self._depth_voxel = float(p('depth_points_voxel', 0.05).value)
         self._depth_zmax = float(p('depth_points_z_max', 1.0).value)
-        self._depth_band = [float(p('depth_obstacle_min_height', 0.04).value),
+        self._depth_band = [float(p('depth_obstacle_min_height', 0.025).value),
                             float(p('depth_obstacle_max_height', 0.25).value)]
         self._depth_last = 0.0
         # 기본 지도 (maps.py .default_map): 대기 중에도 화면에 보여 주고, 그 위 로봇 위치는 스캔 매칭으로 추정 (idle_locator.py)

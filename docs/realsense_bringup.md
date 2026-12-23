@@ -30,7 +30,7 @@ Pi 의 `~/realsense_ros_ws/src/realsense_bringup` 이 이 디렉터리로 심볼
 
 | 토픽 | 타입 | 내용 |
 |---|---|---|
-| `/camera/color/compressed` | `sensor_msgs/CompressedImage` | 컬러 JPEG (`format: "jpeg"`) |
+| `/camera/color/compressed` | `sensor_msgs/CompressedImage` | 컬러 JPEG (`format: "bgr8; jpeg compressed bgr8"` — image_transport 표준 문자열, RViz 호환) |
 | `/camera/depth/compressed` | `sensor_msgs/CompressedImage` | **컬러에 정렬된** depth, PNG 16bit 무손실, **mm 단위 uint16** (`format: "16UC1; png"`) |
 | `/camera/color/camera_info` | `sensor_msgs/CameraInfo` | 컬러 카메라 인트린식 (아래 4.2) |
 
@@ -78,7 +78,8 @@ depth 이미지의 모든 픽셀에 대해 벡터 연산으로:
 3. **project**: 컬러 인트린식으로 컬러 픽셀 `(u_c, v_c)` 계산
 4. **기록**: 결과 이미지 `out[v_c, u_c] = Z_c`. 여러 depth 점이 같은 컬러 픽셀에 떨어지면
    (가까운 물체가 먼 물체를 가림) **가까운 점이 이겨야** 한다 → 먼 점부터 쓰고 가까운 점이
-   덮어쓰는 z-buffer (`argsort(-z)`).
+   덮어쓰는 z-buffer (`np.argsort(zmm, kind='stable')[::-1]` — uint16 mm 의 안정 정렬은 기수 정렬이라
+   float 정렬보다 빠르다, Pi4 실측).
 
 5. **구멍 메우기**: depth 는 컬러보다 시야가 넓어 각해상도가 낮다(≈7.4 vs 9.3 px/°).
    depth 픽셀 하나가 컬러 픽셀 ~1.6개를 덮어야 하는데 점 하나만 찍으므로 빈 픽셀이

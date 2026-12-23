@@ -81,10 +81,12 @@ TensorRT 는 신경망을 특정 GPU 에 맞춰 최적화한 **엔진(.trt)** �
 빠르지만 엔진 파일은 **빌드한 TensorRT 버전·CUDA·GPU 아키텍처에 묶여 이식되지 않는다.**
 호스트에서 만든 엔진을 컨테이너에서 쓰면 버전이 다를 때 로드가 실패한다. 그래서:
 - 이식 가능한 산출물은 **ONNX** 뿐이고, 엔진은 "실행할 환경에서 생성하는 캐시"로 취급한다.
-- `backend:=tensorrt` 첫 실행 때 rfdetr 의 `export(format='tensorrt')` 가 **이 컨테이너 안에서**
-  ONNX → 엔진(fp16)을 빌드한다 (TensorRT Python API/polygraphy, `trtexec` 불필요, A6000 실측 44초).
-- 캐시 디렉터리 이름에 환경을 새긴다: `models/trt/rf-detr-{크기}-{해상도}-trt{TRT버전}-{GPU}/`
-  → 이미지나 GPU 가 바뀌면 자동으로 다시 빌드. 이후 실행은 엔진만 로드(초 단위).
+- `backend:=tensorrt` 첫 실행 때 **이 컨테이너 안에서** 두 단계로 만든다: rfdetr 의
+  `export(format='onnx')` 로 ONNX 를 내보내고, 자체 빌더 `trt_build.build_engine`(TensorRT Python API)이
+  엔진(fp16)으로 빌드한다 (`trtexec` 불필요, A6000 실측 39초 — 5장).
+- 캐시 디렉터리 이름에 모델과 환경을 새긴다:
+  `models/trt/rf-detr-{크기}-{해상도}-{체크포인트}-{정밀도}-trt{TRT버전}-{GPU}/`
+  → 체크포인트·정밀도·이미지·GPU 중 무엇이 바뀌어도 자동으로 다시 빌드. 이후 실행은 엔진만 로드(초 단위).
 - 실행(`trt_build.EngineRunner`): 엔진의 I/O 텐서마다 torch 로 GPU 버퍼를 잡아 주소를 고정
   (`set_tensor_address`)하고 전용 CUDA 스트림에서 `execute_async_v3`. 전처리(리사이즈 규약·ImageNet
   정규화)와 후처리(sigmoid·배경 슬롯 제외·top-k)는 **rfdetr 의 함수를 그대로 import** 해 torch
@@ -221,8 +223,8 @@ class_names: ['']                               # 체크포인트에 이름이 �
   (정지와 실행을 한 명령에 넣었을 때). 정지는 별도 호출로, 패턴은 실행 줄에 없는 단어로.
 - `pip install rfdetr[tensorrt]` 는 메타 패키지 `tensorrt` 를 통해 **cu13 변종**을 골랐다(실측) — torch 는
   CUDA 12.8 이라 한 프로세스에 CUDA 런타임 두 세대가 섞인다. `tensorrt-cu12` 를 명시해 해결.
-- rfdetr export 의 엔진 파일명은 버전마다 다르다(`rfdetr-medium.trt`) → 이름을 가정하지 않고
-  export 반환 경로 / 디렉터리의 `*.trt` 를 쓴다.
+- rfdetr export 의 출력 파일명은 버전마다 다르다(`rfdetr-medium.trt`) → 이름을 가정하지 않고
+  export 반환 경로 / 디렉터리의 `*.onnx` 를 쓴다. 엔진은 이제 자체 빌더가 `engine.trt` 로 저장한다.
 - "검출 0" 이 TensorRT 버그처럼 보였지만, 같은 프레임 비교로 세 경로가 동일함을 확인 — 장면의
   최고 점수(0.47)가 임계값(0.5) 아래였을 뿐. 백엔드를 의심하기 전에 **같은 입력으로 나란히 비교**할 것.
 

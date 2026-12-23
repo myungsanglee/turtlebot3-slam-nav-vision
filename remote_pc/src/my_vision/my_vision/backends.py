@@ -6,9 +6,9 @@
 # [TensorRT 는 왜 "이 컨테이너 안에서" 빌드하나]
 #   TensorRT 엔진(.trt)은 빌드한 TensorRT 버전·CUDA·GPU 아키텍처에 묶여 이식되지 않는다.
 #   그래서 이식 가능한 ONNX 만 산출물로 보고, 엔진은 "실행할 환경에서 만드는 캐시"로 취급한다:
-#   첫 실행 때 rfdetr 의 export(format='tensorrt') 로 ONNX → 엔진을 이 프로세스 안에서 빌드
-#   (polygraphy, trtexec 불필요)하고 models/trt/<크기-해상도-TRT버전-GPU>/ 에 캐시한다.
-#   디렉터리 이름에 환경을 새겨 두어, 이미지나 GPU 가 바뀌면 자동으로 다시 빌드된다.
+#   첫 실행 때 rfdetr 의 export(format='onnx') 로 ONNX 를 만들고, trt_build.build_engine 이 이 프로세스
+#   안에서 엔진으로 빌드해(trtexec 불필요) models/trt/<크기-해상도-체크포인트-정밀도-TRT버전-GPU>/ 에
+#   캐시한다. 디렉터리 이름에 모델·환경을 새겨 두어, 그중 무엇이 바뀌어도 자동으로 다시 빌드된다.
 #
 # [빌드 옵션] 엔진 빌드는 trt_build.build_engine (TensorRT Python API 직접) — fp32/fp16/int8,
 #   최적화 레벨·workspace·타이밍 캐시·TF32 등을 노드 파라미터(trt_*)로 조절한다.

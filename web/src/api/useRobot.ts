@@ -13,7 +13,7 @@ const initial: RobotStream = {
   costmap: null,
   scan: [],
   scanFrame: null,
-  depth: { points: [], band: [0.04, 0.25] },
+  depth: { points: [], band: [0.025, 0.25] },
   paths: { global: [], local: [] },
   footprint: [],
   nav: null,

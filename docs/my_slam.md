@@ -43,7 +43,8 @@ frame 하나 = 원점 위치 + x/y/z 축 방향이 정해진 기준점이다.
 ### 2.2 `/odom` — 오도메트리: 바퀴가 굴러간 만큼 계산한 위치
 
 바퀴 지름을 알고 있으므로, 모터의 엔코더가 "바퀴가 몇 바퀴 돌았는지"를 세면
-이동 거리를 계산할 수 있다. 좌/우 바퀴 회전량의 차이로 회전각도 계산한다.
+이동 거리를 계산할 수 있다. 회전각은 좌/우 바퀴 회전량의 차이로도 구할 수 있지만,
+이 로봇(turtlebot3_node, `use_imu: true`)은 미끄러짐에 더 강한 IMU 의 회전각을 쓴다.
 이것이 **오도메트리(odometry)** 이고, 로봇이 `/odom` 토픽으로 계속 내보낸다.
 
 ```
@@ -134,7 +135,9 @@ remote_pc/src/my_slam/
 C++/Python 소스가 한 줄도 없다. 이는 ROS 2 의 정상적인 개발 방식이다:
 **검증된 표준 노드(slam_toolbox)를 파라미터/런치로 조립하고, 내 로봇에만 있는 부분만
 직접 코딩한다.** 현업에서도 SLAM 을 바닥부터 짜지 않고 표준 스택을 커스텀 로봇에 맞게
-통합·튜닝한다. 이 프로젝트에서 직접 코딩이 들어가는 부분은 추후 Vision AI 노드다.
+통합·튜닝한다. 이 프로젝트에서 직접 코딩한 부분은 표준 스택에 없거나 이 로봇에서
+안 되던 것들이다 — 자동 위치 찾기([my_localization](./my_localization.md)), Vision AI 노드([my_vision](./my_vision.md)),
+카메라 노드([realsense_bringup](./realsense_bringup.md)), 웹 콘솔([my_web_api](./my_web_api.md)).
 
 ### 사용한 패키지/라이브러리
 
@@ -169,7 +172,7 @@ slam_toolbox 기본값에서 **이 로봇에 맞게 바꾼 항목**이 핵심이
 | `max_laser_range` | `3.5` | LDS 라이다의 실제 최대 사거리 스펙. 크게 잡으면 사거리 밖 노이즈가 지도에 들어감 |
 | `minimum_travel_distance` | `0.2` (기본 0.5) | 이만큼 이동할 때마다 스캔을 지도에 반영. 소형 로봇·좁은 실내라 촘촘하게 |
 | `minimum_travel_heading` | `0.2` rad (약 11도) | 회전 시에도 지도 갱신 |
-| `mode` | `mapping` | 지도 작성 모드. 지도 완성 후 주행 단계에서는 localization 모드로 전환 예정 |
+| `mode` | `mapping` | 지도 작성 모드. 저장한 지도로 주행할 때는 slam_toolbox 의 localization 모드가 아니라 AMCL + `my_localization` 을 쓴다 ([my_navigation.md](./my_navigation.md) 5장 모드 2) |
 | `transform_publish_period` | `0.02` | map→odom TF 를 50Hz 로 publish |
 | `map_update_interval` | `5.0` | /map "토픽"의 갱신 주기(시각화용). 내부 지도 그래프는 스캔마다 갱신됨 |
 
