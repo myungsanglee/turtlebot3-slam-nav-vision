@@ -175,7 +175,7 @@ ros2 run tf2_ros tf2_echo base_link camera_color_optical_frame               # �
 `my_vision vision.launch.py` (각 docs 참고).
 
 > 도커·GPU 없는 머신(예: 맥북 UTM VM)에서는 `native/` 스크립트로 같은 구성(Vision 제외)을 실행한다 —
-> 터미널 두 개에서 `native/run_zenoh_bridge.sh`, `native/run_web_api.sh` → 브라우저 `:8080`
+> `native/run.sh` 하나로 zenoh 브리지 + 웹 콘솔 실행 → 브라우저 `:8080`
 > (설치·문제 해결: [docs/server_setup.md](./docs/server_setup.md) 6절).
 
 ### 5. 순서·주의
